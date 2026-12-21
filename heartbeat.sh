@@ -71,13 +71,15 @@ body="GitHub Actions: ${AH_RUN_URL}"
 body="${body:0:10000}"
 
 resp_file=$(mktemp)
+# The body goes through a file, not argv: Windows re-encodes command-line arguments for native programs like curl.exe.
+printf '%s' "$body" > "$resp_file.body"
 code=$(curl -sS -m 15 --retry 4 --retry-all-errors --retry-delay 2 -o "$resp_file" -w '%{http_code}' \
   -X POST -H 'content-type: text/plain; charset=utf-8' -H 'user-agent: alivehook-heartbeat-action/1' \
-  --data-binary "$body" "$url" 2>"$resp_file.err") || true
+  --data-binary "@$resp_file.body" "$url" 2>"$resp_file.err") || true
 [[ "$code" =~ ^[0-9]{3}$ ]] || code="" 
 resp=$(head -c 300 "$resp_file" 2>/dev/null)
 [[ -z "$code" || "$code" == 000 ]] && resp=$(head -c 300 "$resp_file.err" 2>/dev/null)
-rm -f "$resp_file" "$resp_file.err"
+rm -f "$resp_file" "$resp_file.err" "$resp_file.body"
 echo "response=${resp//$'\n'/ }" >> "$GITHUB_OUTPUT"
 
 case "$code" in

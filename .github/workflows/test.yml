@@ -22,7 +22,7 @@ jobs:
           import http.server, json, sys
           class H(http.server.BaseHTTPRequestHandler):
               def do_POST(self):
-                  n = int(self.headers.get('content-length', 0)); body = self.rfile.read(n).decode()
+                  n = int(self.headers.get('content-length', 0)); body = self.rfile.read(n).decode('utf-8', 'replace')
                   with open('requests.jsonl', 'a') as f: f.write(json.dumps({'path': self.path, 'body': body}) + '\n')
                   code = 404 if '/p/missing' in self.path else 200
                   self.send_response(code); self.end_headers(); self.wfile.write(b'OK' if code == 200 else b'not found')

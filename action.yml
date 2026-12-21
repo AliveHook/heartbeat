@@ -73,6 +73,9 @@ runs:
     - id: ping
       shell: bash
       env:
+        # UTF-8 so non-ASCII messages and names survive Git Bash on Windows runners.
+        LANG: C.UTF-8
+        LC_ALL: C.UTF-8
         AH_PING_URL: ${{ inputs.ping-url }}
         AH_PING_KEY: ${{ inputs.ping-key }}
         AH_SLUG: ${{ inputs.slug }}
