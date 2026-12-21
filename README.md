@@ -1,5 +1,7 @@
 # AliveHook Heartbeat
 
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-AliveHook%20Heartbeat-blue?logo=github)](https://github.com/marketplace/actions/alivehook-heartbeat) [![Test](https://github.com/jmiraglia-hermes/heartbeat/actions/workflows/test.yml/badge.svg)](https://github.com/jmiraglia-hermes/heartbeat/actions/workflows/test.yml)
+
 Get alerted when a **scheduled GitHub Actions workflow fails, runs late, or silently stops running**.
 
 GitHub tells you about failed runs (sometimes), but never about runs that don't happen: schedules in public repos are
