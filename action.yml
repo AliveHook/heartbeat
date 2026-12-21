@@ -20,7 +20,7 @@ inputs:
     required: false
   status:
     description: >-
-      Pass `${{ job.status }}` in a final `if: always()` step: "success" reports success, anything else reports a
+      Pass the job status (job.status expression) in a final `if: always()` step: "success" reports success, anything else reports a
       failure. Takes precedence over `signal`.
     required: false
   signal:
