@@ -1,0 +1,94 @@
+name: AliveHook Heartbeat
+description: Get alerted when a scheduled workflow fails, runs late, or silently stops running (cron job monitoring).
+author: AliveHook
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  ping-url:
+    description: >-
+      The monitor's ping URL (https://alivehook.com/p/<token>). Store it as a secret. Use this, or ping-key + slug.
+    required: false
+  ping-key:
+    description: >-
+      Your workspace ping key (Settings → Ping key). Store it as a secret. With it, monitors are addressed by slug and
+      can create themselves on the first ping.
+    required: false
+  slug:
+    description: Monitor slug when using ping-key. Defaults to "<repository>-<workflow>-<job>", slugified.
+    required: false
+  status:
+    description: >-
+      Pass `${{ job.status }}` in a final `if: always()` step: "success" reports success, anything else reports a
+      failure. Takes precedence over `signal`.
+    required: false
+  signal:
+    description: What to report when `status` is not set. "start", "success", "fail", or an exit code (0–255).
+    required: false
+    default: success
+  create:
+    description: With ping-key, create the monitor on its first ping if it doesn't exist yet.
+    required: false
+    default: 'true'
+  schedule:
+    description: >-
+      Cron schedule for a monitor created by this action. Defaults to the cron expression that triggered the run
+      (github.event.schedule); otherwise the monitor expects a ping once a day.
+    required: false
+  timezone:
+    description: Time zone of the schedule (IANA name). Defaults to UTC, like GitHub schedules without `timezone`.
+    required: false
+    default: UTC
+  period:
+    description: For created monitors without a cron schedule, how often a ping is expected (e.g. "1h", "1d").
+    required: false
+  grace:
+    description: How late a run may be before you are alerted. GitHub often starts scheduled runs late, so the default is 1h.
+    required: false
+    default: 1h
+  name:
+    description: Display name for a created monitor. Defaults to "<repository> / <workflow> / <job>".
+    required: false
+  message:
+    description: Text stored with the ping (up to 10 KB), e.g. a summary or the tail of a log. A link to the run is always included.
+    required: false
+  fail-on-error:
+    description: Fail the step if AliveHook can't be reached. By default monitoring never breaks your workflow.
+    required: false
+    default: 'false'
+  base-url:
+    description: AliveHook base URL.
+    required: false
+    default: https://alivehook.com
+
+outputs:
+  response:
+    description: AliveHook's reply, e.g. "OK" or "OK (created)".
+    value: ${{ steps.ping.outputs.response }}
+
+runs:
+  using: composite
+  steps:
+    - id: ping
+      shell: bash
+      env:
+        AH_PING_URL: ${{ inputs.ping-url }}
+        AH_PING_KEY: ${{ inputs.ping-key }}
+        AH_SLUG: ${{ inputs.slug }}
+        AH_STATUS: ${{ inputs.status }}
+        AH_SIGNAL: ${{ inputs.signal }}
+        AH_CREATE: ${{ inputs.create }}
+        AH_SCHEDULE: ${{ inputs.schedule || github.event.schedule }}
+        AH_TZ: ${{ inputs.timezone }}
+        AH_PERIOD: ${{ inputs.period }}
+        AH_GRACE: ${{ inputs.grace }}
+        AH_NAME: ${{ inputs.name }}
+        AH_MESSAGE: ${{ inputs.message }}
+        AH_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        AH_BASE: ${{ inputs.base-url }}
+        AH_REPO: ${{ github.repository }}
+        AH_WORKFLOW: ${{ github.workflow }}
+        AH_JOB: ${{ github.job }}
+        AH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+      run: bash "$GITHUB_ACTION_PATH/heartbeat.sh"
