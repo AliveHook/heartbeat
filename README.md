@@ -26,7 +26,7 @@ jobs:
   nightly:
     runs-on: ubuntu-latest
     steps:
-      - uses: alivehook/heartbeat@v1
+      - uses: jmiraglia-hermes/heartbeat@v1
         with:
           ping-key: ${{ secrets.ALIVEHOOK_PING_KEY }}
           signal: start
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: ./scripts/nightly.sh
 
-      - uses: alivehook/heartbeat@v1
+      - uses: jmiraglia-hermes/heartbeat@v1
         if: always()
         with:
           ping-key: ${{ secrets.ALIVEHOOK_PING_KEY }}
@@ -50,7 +50,7 @@ doesn't report in on time.
 Prefer to create the monitor yourself? Copy its ping URL into a secret and use `ping-url` instead:
 
 ```yaml
-      - uses: alivehook/heartbeat@v1
+      - uses: jmiraglia-hermes/heartbeat@v1
         if: always()
         with:
           ping-url: ${{ secrets.ALIVEHOOK_PING_URL }}
