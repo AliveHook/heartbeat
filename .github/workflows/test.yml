@@ -51,6 +51,8 @@ jobs:
       - id: missing
         uses: ./
         with: { ping-url: 'http://127.0.0.1:8765/p/missing' }
+      - uses: ./
+        with: { ping-url: 'http://127.0.0.1:8765/p/tok123', status: start }
 
       - name: Check requests
         shell: bash
@@ -69,6 +71,7 @@ jobs:
           assert 'cron=17%203%20%2A%20%2A%20%2A' in p and 'tz=Europe%2FBerlin' in p and 'grace=1h' in p, p
           assert r[4]['body'].startswith('GitHub Actions: https://github.com/') and 'hello \u00e9' in r[4]['body'], r[4]
           assert paths[5] == '/p/missing', paths
+          assert paths[6] == '/p/tok123/start', paths  # status: start is accepted as a start
           print('all requests as expected')
           EOF
           PY=$(command -v python3 || command -v python)

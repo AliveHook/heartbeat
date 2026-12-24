@@ -28,7 +28,11 @@ slugify() {
 
 # --- what to report -----------------------------------------------------------------------------------------------
 if [[ -n "${AH_STATUS:-}" ]]; then
-  if [[ "$AH_STATUS" == "success" ]]; then suffix=""; else suffix="/fail"; fi
+  case "$AH_STATUS" in
+    success) suffix="" ;;
+    start) suffix="/start" ;; # forgiving: the documented input for this is `signal: start`
+    *) suffix="/fail" ;;
+  esac
 else
   case "${AH_SIGNAL:-success}" in
     success | "") suffix="" ;;
